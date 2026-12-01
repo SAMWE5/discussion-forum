@@ -1,0 +1,14 @@
+# secrets - NEVER upload these
+.env
+.env.local
+*.env
+
+# Python
+venv/
+__pycache__/
+*.pyc
+db.sqlite3
+
+# Node
+node_modules/
+.next/
