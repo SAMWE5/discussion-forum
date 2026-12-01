@@ -40,13 +40,13 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-        'rest_framework',
+    'rest_framework',
     'corsheaders',
     'forum',
 ]
 
 MIDDLEWARE = [
-        'corsheaders.middleware.CorsMiddleware',
+    'corsheaders.middleware.CorsMiddleware',
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -54,6 +54,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    'forum.middleware.RequestLogMiddleware',
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -138,13 +139,32 @@ MAILERS = {
     },
 }
 
+
+# Supabase (login service) - values come from the .env file
 SUPABASE_URL = os.getenv('SUPABASE_URL')
 SUPABASE_ANON_KEY = os.getenv('SUPABASE_ANON_KEY')
 
+# Which websites may call this API
 CORS_ALLOWED_ORIGINS = os.getenv('CORS_ORIGINS', 'http://localhost:3000').split(',')
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': ['forum.authentication.SupabaseAuthentication'],
     'DEFAULT_PERMISSION_CLASSES': ['forum.permissions.ReadOnlyOrAuthenticated'],
     'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer'],
+}
+
+
+# Request log: one line per API call in the Django terminal
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'api': {'format': '[API] %(asctime)s %(message)s'},
+    },
+    'handlers': {
+        'console': {'class': 'logging.StreamHandler', 'formatter': 'api'},
+    },
+    'loggers': {
+        'forum.requests': {'handlers': ['console'], 'level': 'INFO', 'propagate': False},
+    },
 }
